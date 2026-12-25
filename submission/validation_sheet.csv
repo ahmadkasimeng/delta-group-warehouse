@@ -1,0 +1,9 @@
+kpi,sql_value,powerbi_value,difference,explanation_if_not_zero
+Net Sales,,,,
+Orders,,,,
+Average Order Value,,,,
+Net Sales LY,,,,
+Gross Margin %,,,,
+Refunds,,,,
+Return Rate %,,,,
+Net Sales FYTD,,,,

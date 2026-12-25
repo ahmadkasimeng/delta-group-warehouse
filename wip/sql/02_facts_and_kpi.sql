@@ -1,0 +1,44 @@
+-- =============================================================================
+-- Role 3: Core Facts, 8 Foreign Keys & kpi_slice View (Part 2 of warehouse.sql)
+-- Owner : Role 3 (see RESPONSIBILITIES.md)
+-- Spec  : Follow exact table/column/type names & FK list in SCHEMA_CONTRACT.md
+-- Merge : Combined after wip/sql/01_dims.sql -> submission/warehouse.sql
+-- =============================================================================
+
+-- TODO 1: delta_dw.fact_sales
+--   - Grain: one row per sales line (PK: (sales_order_id, line_no))
+--   - Target: 1,099 rows, SUM(net_amount) = 59408.01
+--   - Columns: sales_order_id, line_no, order_date_key, ship_date_key,
+--              customer_key, product_key, quantity, net_amount, cost_amount
+--   - SCD Type 2 join: s.customer_id = c.customer_id
+--                      AND s.order_date BETWEEN c.valid_from AND c.valid_to
+--   - Foreign Keys #1-#4:
+--       fk_fact_sales_order_date  -> delta_dw.dim_date(date_key)
+--       fk_fact_sales_ship_date   -> delta_dw.dim_date(date_key)
+--       fk_fact_sales_customer    -> delta_dw.dim_customer(customer_key)
+--       fk_fact_sales_product     -> delta_dw.dim_product(product_key)
+
+-- TODO 2: delta_dw.fact_returns
+--   - Grain: one row per returned line (PK: return_id; UNIQUE(sales_order_id, line_no))
+--   - Target: 97 rows, SUM(refund_amount) = 2762.13
+--   - Columns: return_id, sales_order_id, line_no, return_date_key,
+--              customer_key, product_key, return_qty, refund_amount, reason
+--   - customer_key & product_key come from the ORIGINAL sale in fact_sales
+--   - return_date_key comes from delta_raw.returns.return_date
+--   - Foreign Keys #5-#8:
+--       fk_fact_returns_return_date -> delta_dw.dim_date(date_key)
+--       fk_fact_returns_customer    -> delta_dw.dim_customer(customer_key)
+--       fk_fact_returns_product     -> delta_dw.dim_product(product_key)
+--       fk_fact_returns_sales_line  -> delta_dw.fact_sales(sales_order_id, line_no)
+
+-- TODO 3: delta_dw.kpi_slice (view with 8 rows: kpi, value rounded to 2 decimals)
+--   - Slice: January 2026 (year_month = '2026-01') & Region = 'Delta' (as it was)
+--   - Exact 8 KPI names (matching submission/validation_sheet.csv):
+--       1. 'Net Sales'           (target: 1207.24)
+--       2. 'Orders'              (target: 13.00)
+--       3. 'Average Order Value' (target: 92.86)
+--       4. 'Net Sales LY'        (target: 757.29)
+--       5. 'Gross Margin %'      (target: 38.34)
+--       6. 'Refunds'             (target: 120.13)
+--       7. 'Return Rate %'       (target: 9.95)
+--       8. 'Net Sales FYTD'      (target: 5832.00 — Oct 2025 to Jan 2026)
