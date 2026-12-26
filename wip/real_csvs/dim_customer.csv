@@ -1,0 +1,29 @@
+customer_key,customer_id,customer_name,city,region,channel,valid_from,valid_to,is_current,current_region
+1,K-301,Noha Rashed,Tanta,Delta,Web,2025-01-01,9999-12-31,true,Delta
+2,K-302,Rana Nabil,Aswan,Upper Egypt,Web,2025-01-01,2025-05-09,false,Greater Cairo
+3,K-302,Rana Nabil,Cairo,Greater Cairo,Web,2025-05-10,9999-12-31,true,Greater Cairo
+5,K-304,Salma Mostafa,Tanta,Delta,Phone,2025-01-01,9999-12-31,true,Delta
+6,K-305,Noha Hany,Cairo,Greater Cairo,App,2025-01-01,2025-08-31,false,Upper Egypt
+7,K-305,Noha Hany,Mansoura,Delta,App,2025-09-01,2026-01-31,false,Upper Egypt
+8,K-305,Noha Hany,Aswan,Upper Egypt,App,2026-02-01,9999-12-31,true,Upper Egypt
+9,K-306,Heba Khalil,Alexandria,Coast,App,2025-01-01,9999-12-31,true,Coast
+10,K-307,Farah Gamal,Giza,Greater Cairo,Phone,2025-01-01,9999-12-31,true,Greater Cairo
+11,K-308,Hala Nabil,Alexandria,Coast,Phone,2025-01-01,2025-10-31,false,Greater Cairo
+12,K-308,Hala Nabil,Cairo,Greater Cairo,Phone,2025-11-01,9999-12-31,true,Greater Cairo
+13,K-309,Adel Khalil,Tanta,Delta,Web,2025-01-01,9999-12-31,true,Delta
+14,K-310,Tarek Gamal,Mansoura,Delta,Phone,2025-01-01,9999-12-31,true,Delta
+15,K-311,Nour Adel,Alexandria,Coast,Phone,2025-01-01,2026-01-04,false,Delta
+16,K-311,Nour Adel,Mansoura,Delta,Phone,2026-01-05,9999-12-31,true,Delta
+17,K-312,Ali Gamal,Cairo,Greater Cairo,Web,2025-01-01,9999-12-31,true,Greater Cairo
+18,K-313,Salma Rashed,Alexandria,Coast,App,2025-01-01,9999-12-31,true,Coast
+19,K-314,Nour Younes,Alexandria,Coast,Web,2025-01-01,9999-12-31,true,Coast
+20,K-315,Mariam Nabil,Tanta,Delta,Web,2025-01-01,2025-07-19,false,Greater Cairo
+21,K-315,Mariam Nabil,Cairo,Greater Cairo,Web,2025-07-20,9999-12-31,true,Greater Cairo
+22,K-316,Youssef Younes,Mansoura,Delta,Web,2025-01-01,9999-12-31,true,Delta
+23,K-317,Rana Gamal,Cairo,Greater Cairo,Web,2025-01-01,9999-12-31,true,Greater Cairo
+25,K-319,Laila Saad,Cairo,Greater Cairo,Phone,2025-01-01,9999-12-31,true,Greater Cairo
+26,K-320,Heba Ismail,Alexandria,Coast,Phone,2025-01-01,9999-12-31,true,Coast
+27,K-303,Mariam Ismail,Cairo,Greater Cairo,App,2026-12-21,9999-12-31,true,Greater Cairo
+28,K-318,Nour Khalil,Cairo,Greater Cairo,Phone,2026-12-21,9999-12-31,true,Greater Cairo
+4,K-303,Mariam Ismail,Aswan,Upper Egypt,App,2025-01-01,2026-12-20,false,Greater Cairo
+24,K-318,Nour Khalil,Alexandria,Coast,Phone,2025-01-01,2026-12-20,false,Greater Cairo

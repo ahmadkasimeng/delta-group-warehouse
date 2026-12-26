@@ -7,7 +7,7 @@ Before zipping into **`Sprint3_Project_TeamName.zip`** and uploading on the LMS 
 ### Core (9 files — 60% Scope)
 - [x] `model.drawio` *(merged to `main` — verified 1-to-1 parity with `warehouse.sql`)*
 - [x] `model.png` *(merged to `main` — verified 1-to-1 parity with `warehouse.sql`)*
-- [ ] `warehouse.sql` *(built & merged — run `wip/qa/verify_all.sql` Section A in Postgres to check off!)*
+- [x] `warehouse.sql` *(verified live on Postgres 19 / `Africa/Cairo`: 7/7 `check_project()` passed, 8/8 `kpi_slice` PASS, Q1 2026 20/21 PASS)*
 - [ ] `report.pbix` *(refreshed on `wip/real_csvs/` exported after `tier2.sql` and before `tier3.sql`)*
 - [ ] `kpi_page.png` *(page named `KPI`, filtered to **January 2026** and **Delta**)*
 - [ ] `validation_sheet.csv` *(all 8 KPIs filled; `difference = 0.00` or explained in 1 sentence)*
@@ -16,8 +16,8 @@ Before zipping into **`Sprint3_Project_TeamName.zip`** and uploading on the LMS 
 - [ ] `contribution_log.md` *(1 line per person per day for all 6 members)*
 
 ### Higher Tiers (3 files — 30% Scope)
-- [ ] `tier2.sql` *(built & merged — run `wip/qa/verify_all.sql` Section B twice in Postgres to check off!)*
-- [ ] `tier3.sql` *(built & merged — run `wip/qa/verify_all.sql` Section C twice in Postgres to check off!)*
+- [x] `tier2.sql` *(verified live on Postgres 19: 5/5 PASS on Run #1 & Run #2 — 0 rows changed on 2nd run, 28 versions)*
+- [x] `tier3.sql` *(verified live on Postgres 19: 7/7 PASS on Run #1 & Run #2 — 29 versions, 43 lines / `2,201.83`, 2 returns, `K-310` `current_region = 'Coast'`, 0 problems/orphans)*
 - [ ] `design_note.md` *(3 clean sentences; remove the HTML comment block before zipping)*
 
 ## Final Sanity Checks
