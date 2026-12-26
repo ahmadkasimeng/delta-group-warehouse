@@ -5,9 +5,9 @@ Before zipping into **`Sprint3_Project_TeamName.zip`** and uploading on the LMS 
 ## Exact Files to Include in `Sprint3_Project_TeamName.zip` (12 Files)
 
 ### Core (9 files — 60% Scope)
-- [x] `model.drawio` *(merged to `main` — re-verify after facts are appended)*
-- [x] `model.png` *(merged to `main` — re-verify after facts are appended)*
-- [ ] `warehouse.sql` *(runs top-to-bottom from an empty DB after `00_setup_raw.sql`; all 7 checks in `delta_raw.check_project()` = `passed`)*
+- [x] `model.drawio` *(merged to `main` — verified 1-to-1 parity with `warehouse.sql`)*
+- [x] `model.png` *(merged to `main` — verified 1-to-1 parity with `warehouse.sql`)*
+- [ ] `warehouse.sql` *(built & merged — run `wip/qa/verify_all.sql` Section A in Postgres to check off!)*
 - [ ] `report.pbix` *(refreshed on `wip/real_csvs/` exported after `tier2.sql` and before `tier3.sql`)*
 - [ ] `kpi_page.png` *(page named `KPI`, filtered to **January 2026** and **Delta**)*
 - [ ] `validation_sheet.csv` *(all 8 KPIs filled; `difference = 0.00` or explained in 1 sentence)*
@@ -16,8 +16,8 @@ Before zipping into **`Sprint3_Project_TeamName.zip`** and uploading on the LMS 
 - [ ] `contribution_log.md` *(1 line per person per day for all 6 members)*
 
 ### Higher Tiers (3 files — 30% Scope)
-- [ ] `tier2.sql` *(runs cleanly after `warehouse.sql`; running twice changes nothing; 28 versions)*
-- [ ] `tier3.sql` *(runs cleanly after `tier2.sql`; 29 versions; 43 lines / `2,201.83` moved; both integrity views return 0 rows)*
+- [ ] `tier2.sql` *(built & merged — run `wip/qa/verify_all.sql` Section B twice in Postgres to check off!)*
+- [ ] `tier3.sql` *(built & merged — run `wip/qa/verify_all.sql` Section C twice in Postgres to check off!)*
 - [ ] `design_note.md` *(3 clean sentences; remove the HTML comment block before zipping)*
 
 ## Final Sanity Checks

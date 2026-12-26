@@ -49,45 +49,24 @@ Everyone starts **at the same time** right after the 30-minute Wave 0 kickoff.
 
 ---
 
-## Role 3 — Warehouse SQL Engineer (Core Facts, FKs & `kpi_slice`)
+## Role 3 — Warehouse SQL Engineer: Core Facts, FKs & `kpi_slice` (DONE — Abdullah)
 
-### Your Files
-- **Wave 1:** Write in [`wip/sql/02_facts_and_kpi.sql`](./wip/sql/02_facts_and_kpi.sql) (or append directly below the 3 existing dimensions in [`submission/warehouse.sql`](./submission/warehouse.sql) on your branch).
-- **Ready now:** All 3 dimensions already run cleanly from `submission/warehouse.sql`—you can test your facts immediately!
+> **Status:** Completed by **Abdullah** (reviewed & cleaned up by Ahmed) and merged into [`submission/warehouse.sql`](./submission/warehouse.sql). Run [`wip/qa/verify_all.sql`](./wip/qa/verify_all.sql) Section A in DBeaver to confirm all 7 `check_project()` checks and all 8 `kpi_slice` rows pass.
 
-### Exact Checklist
-- [ ] Write `delta_dw.fact_sales` against `SCHEMA_CONTRACT.md`:
-  - One row per sales line from `delta_raw.sales_lines` (**1,099 rows**, `SUM(net_amount) = 59,408.01`).
-  - Join to `dim_customer` on `customer_id` **AND** `order_date BETWEEN valid_from AND valid_to` (never on `customer_id` alone!).
-  - Populate `order_date_key`, `ship_date_key` (`YYYYMMDD` integers), `customer_key`, `product_key`, `quantity`, `net_amount`, `cost_amount`, `unit_price` (`NA`), and `discount_pct` (`NA`).
-  - Add composite PK `(sales_order_id, line_no)` and FKs #1–#4.
-- [ ] Write `delta_dw.fact_returns` against `SCHEMA_CONTRACT.md`:
-  - One row per returned line from `delta_raw.returns` (**97 rows**, `SUM(refund_amount) = 2,762.13`).
-  - Get `customer_key` and `product_key` from the **original sale** in `fact_sales`; set `return_date_key` from `return_date`; keep `reason` (`DD`).
-  - Add PK `return_id`, `UNIQUE (sales_order_id, line_no)`, and FKs #5–#8 (including FK #8 to `fact_sales(sales_order_id, line_no)`).
-- [ ] Create view `delta_dw.kpi_slice` (`kpi`, `value` rounded to 2 decimals) for **January 2026** and **Region = `'Delta'`** (order-date region) with all 8 exact KPI names from `SCHEMA_CONTRACT.md`. *(Tip: FYTD is super clean using `dim_date.fiscal_year = 2026 AND dim_date.fiscal_month <= 4`!)*
-- [ ] **Self-checks after appending to `submission/warehouse.sql`:** Run `SELECT * FROM delta_raw.check_project();` separately → all 7 checks = `passed`, and verify all 8 `kpi_slice` numbers match page 5 of the brief.
+### Completed Checklist
+- [x] `delta_dw.fact_sales` — 1,099 rows (`59,408.01`), SCD Type 2 `order_date` join, composite PK `(sales_order_id, line_no)`, FKs #1–#4, additive measures + `unit_price`/`discount_pct` (`NA`).
+- [x] `delta_dw.fact_returns` — 97 rows (`2,762.13`), original-sale `customer_key`/`product_key`, `return_date_key`, `reason` (`DD`), `UNIQUE (sales_order_id, line_no)`, FKs #5–#8.
+- [x] `delta_dw.kpi_slice` — exact 8 KPI rows for January 2026 / Delta (joining `fact_returns` directly to `dim_customer`).
 
 ---
 
-## Role 4 — Advanced SQL Engineer (Tier 2 & Tier 3 — 30% of Scope Grade)
+## Role 4 — Advanced SQL Engineer: Tier 2 & Tier 3 (DONE — Abdullah)
 
-### Your Files
-- **Wave 1:** [`wip/sql/tier2.sql`](./wip/sql/tier2.sql) and [`wip/sql/tier3.sql`](./wip/sql/tier3.sql)
-- **Wave 2:** Copy verified files to `submission/tier2.sql` and `submission/tier3.sql`.
+> **Status:** Completed by **Abdullah** (QA-hardened by Ahmed) and merged into [`submission/tier2.sql`](./submission/tier2.sql) and [`submission/tier3.sql`](./submission/tier3.sql). Run [`wip/qa/verify_all.sql`](./wip/qa/verify_all.sql) Sections B & C in DBeaver (running each script twice to verify idempotency!).
 
-### Exact Checklist
-- [ ] **Start immediately in Wave 1:** Inspect `delta_raw.crm_today`, `delta_raw.crm_late`, and `K-310`'s rows in `delta_raw.sales_lines` / `returns` / `crm_log`, and write both scripts against `SCHEMA_CONTRACT.md`.
-- [ ] **`tier2.sql`** (runs after `warehouse.sql`):
-  - (a) Add column `current_region TEXT` to `delta_dw.dim_customer` (use `ADD COLUMN IF NOT EXISTS` so it stays re-runnable!) and populate every customer's versions with their current version's `region`.
-  - (b) Apply `delta_raw.crm_today` (close current version on `effective_date - 1`, insert new version with next `customer_key`). Must be **idempotent**: running `tier2.sql` twice in a row must not fail or change row counts (`28` versions).
-  - (c) Refresh `current_region` after the load.
-  - **Self-checks:** 28 versions; Jan 2026 Delta by `current_region` = `1,137.94`, by `region` = `1,207.24`, by `ship_date_key` = `1,417.50`.
-- [ ] **`tier3.sql`** (runs after `tier2.sql`):
-  - Apply `delta_raw.crm_late` (`K-310` moved to Coast on `2025-08-01`): split the version it falls in (`28` → `29` versions), preserve contiguous dates (`valid_from` / `valid_to`), refresh `current_region` if needed.
-  - Re-key affected `fact_sales` rows (`43` lines of `K-310` worth `2,201.83` move from Delta to Coast).
-  - Re-key `fact_returns` rows so every return keeps the `customer_key` of its original sale in `fact_sales`.
-  - Create views `delta_dw.dim_customer_problems` (gaps/overlaps) and `delta_dw.fact_orphans` (missing key or `order_date` outside version) — **both must return 0 rows**.
+### Completed Checklist
+- [x] **`submission/tier2.sql`:** `current_region` column + idempotent `daily_load` for `crm_today` (`26 → 28` versions) + post-load `current_region` refresh + safe `DROP TABLE IF EXISTS`.
+- [x] **`submission/tier3.sql`:** `crm_late` split for `K-310` (`28 → 29` versions) + `current_region` refresh (`Coast` on both `K-310` rows) + `fact_sales` (43 rows / `2,201.83`) and `fact_returns` (2 rows) re-keying + hardened `dim_customer_problems` and `fact_orphans` views (`0` rows).
 
 ---
 
@@ -97,7 +76,7 @@ Everyone starts **at the same time** right after the 30-minute Wave 0 kickoff.
 - **Wave 1–2:** `submission/report.pbix` and `submission/kpi_page.png`
 
 ### Exact Checklist
-- [ ] **Start immediately in Wave 1** as soon as Role 1 drops the 5 files in `wip/stub_csvs/`.
+- [ ] **Start directly on real data** once Role 6 exports the 5 CSVs into `wip/real_csvs/` (after `warehouse.sql` + `tier2.sql`, before `tier3.sql` — no stub CSVs needed!).
 - [ ] Load all 5 CSVs into Power BI and verify `full_date`, `valid_from`, and `valid_to` are typed as **Date**.
 - [ ] Model view: build the **7 relationships** listed in `SCHEMA_CONTRACT.md` (`order_date_key` ACTIVE, `ship_date_key` INACTIVE dotted, `return_date_key` ACTIVE) and mark `dim_date` as the **Date Table** on `full_date`.
 - [ ] Create all **11 DAX measures inside table `fact_sales`**:

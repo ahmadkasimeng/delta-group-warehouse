@@ -2,9 +2,9 @@
 
 Welcome team! This repository is set up so all **6 members can work in parallel** with zero merge conflicts and zero waiting.
 
-> **Current Status (Updated 26 Dec 2026):**
-> - **DONE & merged into `main`:** Star/galaxy diagram ([`submission/model.drawio`](./submission/model.drawio) + [`submission/model.png`](./submission/model.png)) and all **3 Core Dimensions** (`dim_date`, `dim_product`, `dim_customer` SCD Type 2) in [`submission/warehouse.sql`](./submission/warehouse.sql).
-> - **Next up (open to claim in [`RESPONSIBILITIES.md`](./RESPONSIBILITIES.md)):** Core Facts + `kpi_slice`, Tier 2 & Tier 3 SQL, Power BI report, QA/Validation, and the ≤5-min Walkthrough video!
+> **Current Status (Updated 26 Dec 2026 — Evening):**
+> - **DONE & merged into `main`:** Galaxy diagram ([`submission/model.drawio`](./submission/model.drawio) + [`submission/model.png`](./submission/model.png)) and **ALL SQL** — Core Warehouse ([`submission/warehouse.sql`](./submission/warehouse.sql)), Tier 2 ([`submission/tier2.sql`](./submission/tier2.sql)), Tier 3 ([`submission/tier3.sql`](./submission/tier3.sql)), and QA script ([`wip/qa/verify_all.sql`](./wip/qa/verify_all.sql)).
+> - **Next up (open to claim in [`RESPONSIBILITIES.md`](./RESPONSIBILITIES.md)):** Run live Postgres QA & export the 5 real CSVs (`wip/real_csvs/`), build **Power BI** (`report.pbix` + `kpi_page.png`), fill `validation_sheet.csv` / `design_note.md` / `team_note.md`, and record the ≤5-min **Walkthrough** video!
 
 - **Deadline:** Sunday, **27 December 2026, 11:59 PM (Cairo)** *(aim to freeze files by 9:00 PM)*
 - **Submission archive:** `Sprint3_Project_TeamName.zip` (uploaded by the Team Lead on the LMS)
@@ -43,12 +43,11 @@ Welcome team! This repository is set up so all **6 members can work in parallel*
 ## Parallel Execution Waves
 
 ```
-Wave 0 (Done)           : Schema Contract locked & updated; galaxy model + 3 Core Dimensions merged into main.
-Wave 1 (Parallel Build) : Claim an open track in RESPONSIBILITIES.md (Facts & KPIs, Tier 2 & 3, Power BI, QA, Walkthrough).
-                          Optional: drop stub fact CSVs into wip/stub_csvs/ so Power BI doesn't wait for fact_sales/fact_returns.
-Wave 2 (Integration/QA) : Append fact_sales, fact_returns, 8 FKs & kpi_slice -> submission/warehouse.sql.
-                          Run empty-DB test -> export real CSVs after tier2.sql -> Power BI refresh -> validation_sheet.csv.
-Wave 3 (Walkthrough/Zip): Record <=5 min walkthrough, finalize notes/logs, zip 12 files, submit.
+Wave 0 (Done)           : Schema Contract locked; galaxy model + 3 Core Dimensions merged into main.
+Wave 1 (Done — SQL)     : Core Facts, 8 FKs, kpi_slice, Tier 2 & Tier 3 SQL built, reviewed, fixed, and merged into main.
+Wave 2 (In Progress)    : Run clean empty-DB QA (wip/qa/verify_all.sql) -> export 5 real CSVs after tier2.sql ->
+                          Power BI (report.pbix + kpi_page.png) -> reconcile validation_sheet.csv + design_note.md.
+Wave 3 (Walkthrough/Zip): Record <=5 min walkthrough, finalize team_note.md & contribution_log.md, zip 12 files, submit.
 ```
 
 ---
