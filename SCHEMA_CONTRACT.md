@@ -15,23 +15,23 @@
 ## 2. The 5 Star-Schema Tables
 
 ### 2.1 `delta_dw.dim_date` (730 rows: `2025-01-01` to `2026-12-31`)
-- Fiscal year starts **1 October** and is named by the ending year (e.g., October 2025 → `FY2026`).
-- Weekend is **Friday and Saturday** (`EXTRACT(DOW FROM full_date) IN (5, 6)` in PostgreSQL).
+- Fiscal year starts **1 October** and is named by the ending year (e.g., October 2025 → `fiscal_year = 2026`, `fiscal_month = 1`).
+- Weekend is **Friday and Saturday** (`EXTRACT(ISODOW FROM full_date) IN (5, 6)` in PostgreSQL).
+- **DST Note (`Africa/Cairo`):** Generate dates with `DATE '2025-01-01' + generate_series(0, 729)` rather than a timestamp/interval series so DST midnight does not drop a day (729 rows).
 
 | Column | PostgreSQL Type | Constraints / Example |
 |---|---|---|
-| `date_key` | `INTEGER` | **PK** — YYYYMMDD integer, e.g., `20260115` |
+| `date_key` | `INT` | **PK** — YYYYMMDD integer, e.g., `20260115` |
 | `full_date` | `DATE` | `NOT NULL UNIQUE` — e.g., `2026-01-15` *(Power BI Date Table column)* |
-| `year` | `INTEGER` | `NOT NULL` — e.g., `2026` |
-| `month` | `INTEGER` | `NOT NULL` — `1` to `12` |
+| `year` | `INT` | `NOT NULL` — e.g., `2026` |
+| `quarter` | `INT` | `NOT NULL` — calendar quarter `1` to `4` |
+| `month` | `INT` | `NOT NULL` — `1` to `12` |
 | `month_name` | `TEXT` | `NOT NULL` — e.g., `'January'` |
 | `year_month` | `TEXT` | `NOT NULL` — `'YYYY-MM'`, e.g., `'2026-01'` *(Power BI slicer & line chart axis)* |
-| `day_of_month` | `INTEGER` | `NOT NULL` — `1` to `31` |
 | `day_name` | `TEXT` | `NOT NULL` — e.g., `'Thursday'` |
 | `is_weekend` | `BOOLEAN` | `NOT NULL` — `TRUE` on Fri/Sat, `FALSE` Sun–Thu |
-| `fiscal_year` | `TEXT` | `NOT NULL` — e.g., `'FY2026'` (Oct 2025 – Sep 2026) |
-| `fiscal_year_num` | `INTEGER` | `NOT NULL` — e.g., `2026` |
-| `fiscal_quarter` | `TEXT` | `NOT NULL` — `'FQ1'` (Oct–Dec), `'FQ2'` (Jan–Mar), `'FQ3'` (Apr–Jun), `'FQ4'` (Jul–Sep) |
+| `fiscal_year` | `INT` | `NOT NULL` — ending year integer, e.g., `2026` (Oct 2025 – Sep 2026) |
+| `fiscal_month` | `INT` | `NOT NULL` — `1` (Oct) to `12` (Sep); Jan = `4` |
 
 ---
 
@@ -60,7 +60,7 @@
 | `city` | `TEXT` | `NOT NULL` — e.g., `'Tanta'` |
 | `region` | `TEXT` | `NOT NULL` — region **as it was** during `[valid_from, valid_to]` |
 | `channel` | `TEXT` | `NOT NULL` — `'Web'`, `'Phone'`, or `'App'` |
-| `valid_from` | `DATE` | `NOT NULL` — version start date (inclusive) |
+| `valid_from` | `DATE` | `NOT NULL` — version start date (inclusive); `UNIQUE (customer_id, valid_from)` |
 | `valid_to` | `DATE` | `NOT NULL` — version end date (inclusive; `DATE '9999-12-31'` for current version) |
 | `is_current` | `BOOLEAN` | `NOT NULL` — `TRUE` for current version, `FALSE` otherwise |
 | `current_region` *(Tier 2)* | `TEXT` | **Added in `tier2.sql`** (NOT in `warehouse.sql`). Include in `wip/stub_csvs/dim_customer.csv` so Power BI can build the Tier 2 matrix immediately. |
@@ -79,9 +79,11 @@
 | `ship_date_key` | `INTEGER` | `NOT NULL`, **FK #2** → `dim_date(date_key)` *(Power BI: INACTIVE / dotted)* |
 | `customer_key` | `INTEGER` | `NOT NULL`, **FK #3** → `dim_customer(customer_key)` (valid on `order_date`) |
 | `product_key` | `INTEGER` | `NOT NULL`, **FK #4** → `dim_product(product_key)` |
-| `quantity` | `INTEGER` | `NOT NULL` |
-| `net_amount` | `NUMERIC(10,2)` | `NOT NULL` |
-| `cost_amount` | `NUMERIC(10,2)` | `NOT NULL` |
+| `quantity` | `INT` | `NOT NULL` — **Additive (`M`)** |
+| `net_amount` | `NUMERIC(10,2)` | `NOT NULL` — **Additive (`M`)** |
+| `cost_amount` | `NUMERIC(10,2)` | `NOT NULL` — **Additive (`M`)** |
+| `unit_price` | `NUMERIC(10,2)` | `NOT NULL` — **Non-additive (`NA`)**: transaction price, never `SUM` |
+| `discount_pct` | `INT` | `NOT NULL` — **Non-additive (`NA`)**: discount tier (`0`, `5`, `10`), never `SUM` |
 
 ---
 
@@ -99,7 +101,7 @@
 | `product_key` | `INTEGER` | `NOT NULL`, **FK #7** → `dim_product(product_key)` |
 | `return_qty` | `INTEGER` | `NOT NULL` |
 | `refund_amount` | `NUMERIC(10,2)` | `NOT NULL` |
-| `reason` | `TEXT` | Return reason (e.g., `'Damaged'`, `'Changed mind'`) |
+| `reason` | `TEXT` | **Degenerate attribute (`DD`)** — return reason (e.g., `'Damaged'`, `'Changed mind'`) |
 
 ---
 

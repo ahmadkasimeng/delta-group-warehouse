@@ -7,7 +7,7 @@ Create **5 tiny CSV files** (UTF-8, comma-separated, header on) right inside thi
 
 1. `dim_date.csv`
    ```csv
-   date_key,full_date,year,month,month_name,year_month,day_of_month,day_name,is_weekend,fiscal_year,fiscal_year_num,fiscal_quarter
+   date_key,full_date,year,quarter,month,month_name,year_month,day_name,is_weekend,fiscal_year,fiscal_month
    ```
    *Tip:* Include dates across at least **2025-01**, **2025-10**, and **2026-01** so `Net Sales LY` and `Net Sales FYTD` can be tested cleanly.
 
@@ -24,7 +24,7 @@ Create **5 tiny CSV files** (UTF-8, comma-separated, header on) right inside thi
 
 4. `fact_sales.csv`
    ```csv
-   sales_order_id,line_no,order_date_key,ship_date_key,customer_key,product_key,quantity,net_amount,cost_amount
+   sales_order_id,line_no,order_date_key,ship_date_key,customer_key,product_key,quantity,net_amount,cost_amount,unit_price,discount_pct
    ```
    *Tip:* Make sure `order_date_key`, `ship_date_key`, `customer_key`, and `product_key` match keys in your stub dimensions!
 

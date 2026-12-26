@@ -9,13 +9,15 @@
 -- DROP SCHEMA IF EXISTS delta_dw CASCADE;
 -- CREATE SCHEMA delta_dw;
 
+-- STATUS: Completed by Hager and merged into submission/warehouse.sql!
+--         Keep this file synced with SCHEMA_CONTRACT.md for reference.
+--
 -- TODO 1: delta_dw.dim_date
---   - 730 rows starting 2025-01-01 through 2026-12-31
+--   - 730 rows starting 2025-01-01 through 2026-12-31 (use integer series 0..729 to avoid Africa/Cairo DST bug!)
 --   - PK: date_key (YYYYMMDD integer, e.g., 20260115)
---   - Columns: date_key, full_date, year, month, month_name, year_month,
---              day_of_month, day_name, is_weekend, fiscal_year,
---              fiscal_year_num, fiscal_quarter
---   - Fiscal year starts Oct 1, named by ending year (Oct 2025 -> 'FY2026')
+--   - Columns: date_key, full_date, year, quarter, month, month_name,
+--              year_month, day_name, is_weekend, fiscal_year (INT), fiscal_month (INT 1..12)
+--   - Fiscal year starts Oct 1, named by ending year (Oct 2025 -> fiscal_year = 2026, fiscal_month = 1)
 --   - Weekend = Friday and Saturday
 
 -- TODO 2: delta_dw.dim_product

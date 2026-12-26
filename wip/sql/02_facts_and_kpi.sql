@@ -2,14 +2,15 @@
 -- Role 3: Core Facts, 8 Foreign Keys & kpi_slice View (Part 2 of warehouse.sql)
 -- Owner : Role 3 (see RESPONSIBILITIES.md)
 -- Spec  : Follow exact table/column/type names & FK list in SCHEMA_CONTRACT.md
--- Merge : Combined after wip/sql/01_dims.sql -> submission/warehouse.sql
+-- Merge : Append directly after the 3 dimensions in submission/warehouse.sql
 -- =============================================================================
 
 -- TODO 1: delta_dw.fact_sales
 --   - Grain: one row per sales line (PK: (sales_order_id, line_no))
 --   - Target: 1,099 rows, SUM(net_amount) = 59408.01
 --   - Columns: sales_order_id, line_no, order_date_key, ship_date_key,
---              customer_key, product_key, quantity, net_amount, cost_amount
+--              customer_key, product_key, quantity, net_amount, cost_amount,
+--              unit_price (NA), discount_pct (NA)
 --   - SCD Type 2 join: s.customer_id = c.customer_id
 --                      AND s.order_date BETWEEN c.valid_from AND c.valid_to
 --   - Foreign Keys #1-#4:
@@ -41,4 +42,4 @@
 --       5. 'Gross Margin %'      (target: 38.34)
 --       6. 'Refunds'             (target: 120.13)
 --       7. 'Return Rate %'       (target: 9.95)
---       8. 'Net Sales FYTD'      (target: 5832.00 — Oct 2025 to Jan 2026)
+--       8. 'Net Sales FYTD'      (target: 5832.00 — fiscal_year = 2026 AND fiscal_month <= 4, i.e., Oct 2025 to Jan 2026)
