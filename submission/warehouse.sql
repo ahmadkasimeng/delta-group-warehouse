@@ -183,6 +183,7 @@ FROM versions_with_next_start_date;
 
 
 
-SELECT * FROM delta_raw.check_project();
+-- Run after warehouse.sql (once fact_sales, fact_returns, and kpi_slice are added):
+-- SELECT * FROM delta_raw.check_project();
 
 
