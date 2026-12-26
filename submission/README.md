@@ -5,8 +5,8 @@ Before zipping into **`Sprint3_Project_TeamName.zip`** and uploading on the LMS 
 ## Exact Files to Include in `Sprint3_Project_TeamName.zip` (12 Files)
 
 ### Core (9 files — 60% Scope)
-- [ ] `model.drawio`
-- [ ] `model.png`
+- [x] `model.drawio` *(merged to `main` — re-verify after facts are appended)*
+- [x] `model.png` *(merged to `main` — re-verify after facts are appended)*
 - [ ] `warehouse.sql` *(runs top-to-bottom from an empty DB after `00_setup_raw.sql`; all 7 checks in `delta_raw.check_project()` = `passed`)*
 - [ ] `report.pbix` *(refreshed on `wip/real_csvs/` exported after `tier2.sql` and before `tier3.sql`)*
 - [ ] `kpi_page.png` *(page named `KPI`, filtered to **January 2026** and **Delta**)*

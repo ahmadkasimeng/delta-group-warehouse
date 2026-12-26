@@ -5,75 +5,68 @@ Everyone starts **at the same time** right after the 30-minute Wave 0 kickoff.
 
 ---
 
-## Wave 0 — Quick Kickoff (30 min, All 6 Together)
-1. Fill in names in [`RESPONSIBILITIES.md`](./RESPONSIBILITIES.md).
-2. Review [`SCHEMA_CONTRACT.md`](./SCHEMA_CONTRACT.md) — make sure everyone agrees on every table, column, and key.
-3. Everyone runs [`starter/sql/00_setup_raw.sql`](./starter/sql/00_setup_raw.sql) and [`starter/sql/01_check_project.sql`](./starter/sql/01_check_project.sql) in DBeaver.
-4. **Role 1 immediately creates the 5 stub CSVs** in `wip/stub_csvs/` (10 min) so **Role 5 (Power BI)** starts building `report.pbix` without waiting for SQL!
+## Wave 0 — Kickoff Status (Completed & Merged into `main`)
+- [x] [`SCHEMA_CONTRACT.md`](./SCHEMA_CONTRACT.md) locked (updated to adopt integer `fiscal_year` / `fiscal_month`, `quarter`, and `fact_sales` `unit_price` + `discount_pct` as `NA`).
+- [x] `submission/model.drawio` & `submission/model.png` completed and merged into `main`.
+- [x] All 3 Core Dimensions (`dim_date`, `dim_product`, `dim_customer` SCD Type 2) completed and merged into `submission/warehouse.sql`.
+- [ ] Everyone runs [`starter/sql/00_setup_raw.sql`](./starter/sql/00_setup_raw.sql), [`starter/sql/01_check_project.sql`](./starter/sql/01_check_project.sql), and [`submission/warehouse.sql`](./submission/warehouse.sql) in DBeaver to have the live `delta_dw` dimensions ready.
+- [ ] Claim an open track dynamically in [`RESPONSIBILITIES.md`](./RESPONSIBILITIES.md).
 
 ---
 
-## Role 1 — Data Modeler & Walkthrough Reporter
+## Role 1 — Data Modeler (DONE) & Walkthrough Reporter (Open to Claim)
 
-### Your Files
-- **Create first (unblocks Role 5!):** 5 stub CSVs in `wip/stub_csvs/` — see [`wip/stub_csvs/README.md`](./wip/stub_csvs/README.md) for the exact headers and rules.
-- **Wave 1:** `submission/model.drawio` and `submission/model.png`
-- **Wave 3:** Screen recording (≤ 5 min) + [`submission/walkthrough.txt`](./submission/walkthrough.txt)
+> **Status:** `submission/model.drawio` and `submission/model.png` are **already completed** (Hager + Ahmed) and merged into `main`. What remains here is **stub CSV creation** (if Power BI starts before facts finish) and **recording the Walkthrough video** in Wave 3.
 
-### Exact Checklist
-- [ ] **First 10 minutes:** Create `dim_date.csv`, `dim_product.csv`, `dim_customer.csv` (include `current_region`), `fact_sales.csv`, and `fact_returns.csv` inside `wip/stub_csvs/` with 5–10 realistic sample rows matching `SCHEMA_CONTRACT.md`, then ping Role 5.
-- [ ] Draw the star schema in draw.io with the 2 fact tables (`fact_sales`, `fact_returns`) and 3 shared dimensions (`dim_date`, `dim_customer` Type 2, `dim_product`).
-- [ ] Show every **PK** and all **8 FKs** exactly as listed in `SCHEMA_CONTRACT.md`.
-- [ ] Write the **grain of each fact table in one sentence** directly on the diagram.
-- [ ] Mark all 3 date links clearly: `order_date_key` (**ACTIVE**), `ship_date_key` (**INACTIVE / dotted**), and `return_date_key` (**ACTIVE** — dates a return).
-- [ ] Export diagram as `submission/model.png` and verify 1-to-1 match with `submission/warehouse.sql` in Wave 2.
+### Remaining Files
+- **Optional unblock for Role 5:** 5 stub CSVs in `wip/stub_csvs/` — see [`wip/stub_csvs/README.md`](./wip/stub_csvs/README.md) *(tip: you can export the 3 real dimensions already in `delta_dw` and only mock 5–10 rows for `fact_sales.csv` and `fact_returns.csv`!)*.
+- **Wave 3 (Open to Claim):** Screen recording (≤ 5 min) + [`submission/walkthrough.txt`](./submission/walkthrough.txt)
+
+### Checklist
+- [x] Draw the galaxy schema (`submission/model.drawio`) with both facts, 3 conformed dimensions, all PKs, all 8 FKs, 1-sentence grains, and active/inactive date links.
+- [x] Export high-resolution `submission/model.png` matching `SCHEMA_CONTRACT.md`.
+- [ ] **Optional (if Role 5 starts before facts are ready):** Drop stub CSVs into `wip/stub_csvs/` (including `current_region` on `dim_customer.csv`) and ping Role 5.
+- [ ] **Wave 2 parity check:** Re-verify `submission/model.png` still matches `submission/warehouse.sql` 1-to-1 after facts are appended.
 - [ ] **Wave 3:** Record the ≤ 5-minute walkthrough video in this **exact order**:
   1. `model.png` + the grain of both facts.
   2. `warehouse.sql` running top-to-bottom on an empty schema + result of `SELECT * FROM delta_raw.check_project();`.
   3. The `KPI` page in Power BI with **January 2026** and **Delta** selected.
   4. `validation_sheet.csv` showing every row and difference.
-  5. One real problem the team hit, how it was found, and how it was fixed (ask Role 6 for the best QA catch).
+  5. One real problem the team hit, how it was found, and how it was fixed *(great candidate: the Africa/Cairo DST 729-vs-730 row bug in `dim_date` that Hager caught and fixed with `generate_series(0, 729)`!)*.
 - [ ] Put the video link or filename in [`submission/walkthrough.txt`](./submission/walkthrough.txt).
 
 ---
 
-## Role 2 — Warehouse SQL Engineer (Core Dimensions)
+## Role 2 — Warehouse SQL Engineer: Core Dimensions (DONE — Hager)
 
-### Your Files
-- **Wave 1:** [`wip/sql/01_dims.sql`](./wip/sql/01_dims.sql) *(merged into `submission/warehouse.sql` in Wave 2)*
+> **Status:** Completed by **Hager** and merged into [`submission/warehouse.sql`](./submission/warehouse.sql). Do **not** rebuild from scratch—run `submission/warehouse.sql` in DBeaver to use these tables directly.
 
-### Exact Checklist
-- [ ] Start `01_dims.sql` by dropping & recreating schema `delta_dw` (`DROP SCHEMA IF EXISTS delta_dw CASCADE; CREATE SCHEMA delta_dw;`).
-- [ ] Build `delta_dw.dim_date` — **730 rows** from `2025-01-01` through `2026-12-31`, fiscal year starting Oct 1 named by end year (`2025-10-01` → `FY2026`), Fri & Sat as `is_weekend = TRUE`, integer `date_key` (`YYYYMMDD`), and `year_month` (`YYYY-MM`).
-- [ ] Build `delta_dw.dim_product` — **4 rows** with surrogate PK `product_key`.
-- [ ] Build `delta_dw.dim_customer` (SCD Type 2) from `delta_raw.crm_log`:
-  - Deduplicate exact duplicate rows.
-  - Ignore rows where **only `phone`** changed (only `city`, `region`, or `channel` changes start a new version).
-  - Assign `customer_key = ROW_NUMBER() OVER (ORDER BY customer_id, valid_from)`.
-  - Set `valid_to` to the day before the next version's `valid_from`, and `DATE '9999-12-31'` for the latest version; set `is_current` accordingly.
-- [ ] **Self-checks before handoff:** `dim_date = 730`, `dim_product = 4`, `dim_customer = 26` versions across `20` distinct `customer_id`s, zero gaps or overlaps.
-- [ ] Share the exact count of duplicate vs. phone-only rows you removed with Role 6 for `team_note.md`.
+### Completed Checklist
+- [x] Reset & recreate schema `delta_dw`.
+- [x] Build `delta_dw.dim_date` — **730 rows** (`DATE '2025-01-01' + generate_series(0, 729)` avoiding the Africa/Cairo DST bug), `quarter`, `fiscal_year INT` (`2026` starting Oct 2025), `fiscal_month INT` (`1..12`), Fri/Sat `is_weekend`.
+- [x] Build `delta_dw.dim_product` — **4 rows** with surrogate PK `product_key`.
+- [x] Build `delta_dw.dim_customer` (SCD Type 2) — 38 raw rows cleaned to **26 versions of 20 customers** (`UNIQUE (customer_id, valid_from)`, `valid_to = '9999-12-31'` for current).
 
 ---
 
 ## Role 3 — Warehouse SQL Engineer (Core Facts, FKs & `kpi_slice`)
 
 ### Your Files
-- **Wave 1:** [`wip/sql/02_facts_and_kpi.sql`](./wip/sql/02_facts_and_kpi.sql)
-- **Wave 2:** Merge `01_dims.sql` + `02_facts_and_kpi.sql` → `submission/warehouse.sql` (with Role 2 & Role 6).
+- **Wave 1:** Write in [`wip/sql/02_facts_and_kpi.sql`](./wip/sql/02_facts_and_kpi.sql) (or append directly below the 3 existing dimensions in [`submission/warehouse.sql`](./submission/warehouse.sql) on your branch).
+- **Ready now:** All 3 dimensions already run cleanly from `submission/warehouse.sql`—you can test your facts immediately!
 
 ### Exact Checklist
 - [ ] Write `delta_dw.fact_sales` against `SCHEMA_CONTRACT.md`:
   - One row per sales line from `delta_raw.sales_lines` (**1,099 rows**, `SUM(net_amount) = 59,408.01`).
   - Join to `dim_customer` on `customer_id` **AND** `order_date BETWEEN valid_from AND valid_to` (never on `customer_id` alone!).
-  - Populate `order_date_key`, `ship_date_key` (`YYYYMMDD` integers), `customer_key`, `product_key`, `quantity`, `net_amount`, `cost_amount`.
+  - Populate `order_date_key`, `ship_date_key` (`YYYYMMDD` integers), `customer_key`, `product_key`, `quantity`, `net_amount`, `cost_amount`, `unit_price` (`NA`), and `discount_pct` (`NA`).
   - Add composite PK `(sales_order_id, line_no)` and FKs #1–#4.
 - [ ] Write `delta_dw.fact_returns` against `SCHEMA_CONTRACT.md`:
   - One row per returned line from `delta_raw.returns` (**97 rows**, `SUM(refund_amount) = 2,762.13`).
-  - Get `customer_key` and `product_key` from the **original sale** in `fact_sales`; set `return_date_key` from `return_date`.
+  - Get `customer_key` and `product_key` from the **original sale** in `fact_sales`; set `return_date_key` from `return_date`; keep `reason` (`DD`).
   - Add PK `return_id`, `UNIQUE (sales_order_id, line_no)`, and FKs #5–#8 (including FK #8 to `fact_sales(sales_order_id, line_no)`).
-- [ ] Create view `delta_dw.kpi_slice` (`kpi`, `value` rounded to 2 decimals) for **January 2026** and **Region = `'Delta'`** (order-date region) with all 8 exact KPI names from `SCHEMA_CONTRACT.md`.
-- [ ] **Self-checks after merging `warehouse.sql`:** Run `SELECT * FROM delta_raw.check_project();` → all 7 checks = `passed`, and verify all 8 `kpi_slice` numbers match page 5 of the brief.
+- [ ] Create view `delta_dw.kpi_slice` (`kpi`, `value` rounded to 2 decimals) for **January 2026** and **Region = `'Delta'`** (order-date region) with all 8 exact KPI names from `SCHEMA_CONTRACT.md`. *(Tip: FYTD is super clean using `dim_date.fiscal_year = 2026 AND dim_date.fiscal_month <= 4`!)*
+- [ ] **Self-checks after appending to `submission/warehouse.sql`:** Run `SELECT * FROM delta_raw.check_project();` separately → all 7 checks = `passed`, and verify all 8 `kpi_slice` numbers match page 5 of the brief.
 
 ---
 

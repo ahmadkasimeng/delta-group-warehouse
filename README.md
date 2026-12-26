@@ -1,6 +1,10 @@
 # Sprint 03 Project — Delta Group Data Warehouse & KPI Report
 
-Welcome team! This repository is set up so all **6 members can work in parallel** from kickoff with zero merge conflicts and zero waiting.
+Welcome team! This repository is set up so all **6 members can work in parallel** with zero merge conflicts and zero waiting.
+
+> **Current Status (Updated 26 Dec 2026):**
+> - **DONE & merged into `main`:** Star/galaxy diagram ([`submission/model.drawio`](./submission/model.drawio) + [`submission/model.png`](./submission/model.png)) and all **3 Core Dimensions** (`dim_date`, `dim_product`, `dim_customer` SCD Type 2) in [`submission/warehouse.sql`](./submission/warehouse.sql).
+> - **Next up (open to claim in [`RESPONSIBILITIES.md`](./RESPONSIBILITIES.md)):** Core Facts + `kpi_slice`, Tier 2 & Tier 3 SQL, Power BI report, QA/Validation, and the ≤5-min Walkthrough video!
 
 - **Deadline:** Sunday, **27 December 2026, 11:59 PM (Cairo)** *(aim to freeze files by 9:00 PM)*
 - **Submission archive:** `Sprint3_Project_TeamName.zip` (uploaded by the Team Lead on the LMS)
@@ -28,7 +32,7 @@ Welcome team! This repository is set up so all **6 members can work in parallel*
 | [`RESPONSIBILITIES.md`](./RESPONSIBILITIES.md) | Team roster, initial base work per member, progress tracker, and stretch/extra help log | Team Lead & all members |
 | [`KICKOFF_GUIDE.md`](./KICKOFF_GUIDE.md) | Self-explanatory instructions for each of the 6 roles across all waves | Reference for all members |
 | `starter/` | Read-only copy of the raw SQL setup and raw CSV files | **Do not modify** |
-| `wip/sql/` | Parallel SQL modules (`01_dims.sql`, `02_facts_and_kpi.sql`, `tier2.sql`, `tier3.sql`) | Roles 2, 3, 4 |
+| `wip/sql/` | Parallel SQL modules (`02_facts_and_kpi.sql`, `tier2.sql`, `tier3.sql`; `01_dims.sql` is already completed in `submission/warehouse.sql`) | SQL contributors |
 | `wip/stub_csvs/` | 5 tiny mock CSVs created right after kickoff so Power BI starts immediately | Role 1 creates → Role 5 reads |
 | `wip/real_csvs/` | Real DBeaver CSV exports (exported **after `tier2.sql` and before `tier3.sql`**) | Role 6 exports → Role 5 refreshes |
 | `wip/qa/` & `wip/notes/` | Internal verification script (`verify_all.sql`) and raw-data profiling facts | Role 6 (QA & Leader) |
@@ -39,10 +43,10 @@ Welcome team! This repository is set up so all **6 members can work in parallel*
 ## Parallel Execution Waves
 
 ```
-Wave 0 (30 min, All 6)  : Confirm names in RESPONSIBILITIES.md & lock SCHEMA_CONTRACT.md.
-                          Role 1 drops 5 stub CSVs into wip/stub_csvs/ immediately.
-Wave 1 (Parallel Build) : All 6 work simultaneously in their own files (no waiting!).
-Wave 2 (Integration/QA) : Merge 01_dims.sql + 02_facts_and_kpi.sql -> submission/warehouse.sql.
+Wave 0 (Done)           : Schema Contract locked & updated; galaxy model + 3 Core Dimensions merged into main.
+Wave 1 (Parallel Build) : Claim an open track in RESPONSIBILITIES.md (Facts & KPIs, Tier 2 & 3, Power BI, QA, Walkthrough).
+                          Optional: drop stub fact CSVs into wip/stub_csvs/ so Power BI doesn't wait for fact_sales/fact_returns.
+Wave 2 (Integration/QA) : Append fact_sales, fact_returns, 8 FKs & kpi_slice -> submission/warehouse.sql.
                           Run empty-DB test -> export real CSVs after tier2.sql -> Power BI refresh -> validation_sheet.csv.
 Wave 3 (Walkthrough/Zip): Record <=5 min walkthrough, finalize notes/logs, zip 12 files, submit.
 ```
