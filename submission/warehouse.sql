@@ -272,9 +272,7 @@ WITH sales_by_order_date AS (
     SELECT SUM(fr.refund_amount) AS refunds
     FROM delta_dw.fact_returns fr
     JOIN delta_dw.dim_date rd ON rd.date_key = fr.return_date_key
-    JOIN delta_dw.fact_sales fs
-      ON fs.sales_order_id = fr.sales_order_id AND fs.line_no = fr.line_no
-    JOIN delta_dw.dim_customer c ON c.customer_key = fs.customer_key
+    JOIN delta_dw.dim_customer c ON c.customer_key = fr.customer_key
     WHERE rd.year_month = '2026-01' AND c.region = 'Delta'
 ), kpi_values AS (
     SELECT 'Net Sales'::TEXT AS kpi, SUM(net_amount)::NUMERIC AS raw_value FROM jan_delta
