@@ -1,26 +1,58 @@
--- =============================================================================
--- Role 4: Tier 2 — current_region & Re-runnable daily_load (crm_today)
--- Owner : Role 4 (see RESPONSIBILITIES.md)
--- Runs  : Immediately AFTER submission/warehouse.sql
--- Final : Copy verified script to submission/tier2.sql
--- =============================================================================
+-- Role 4: Tier 2 current-region snapshot and idempotent CRM daily load.
+-- Run after submission/warehouse.sql. Safe to run repeatedly.
 
--- TODO (a): Add column current_region to delta_dw.dim_customer (IF NOT EXISTS
---           so this script is safe to re-run!) and populate every version of
---           each customer with the region of that customer's current version.
+ALTER TABLE delta_dw.dim_customer
+    ADD COLUMN IF NOT EXISTS current_region TEXT;
 
--- TODO (b): Re-runnable (idempotent) daily load applying delta_raw.crm_today:
---   - Only apply rows whose tracked attributes (city, region, channel) differ
---     from the customer's current version AND have not already been applied.
---   - Close the current version on (effective_date - 1), set is_current = FALSE.
---   - Insert the new version with next customer_key, valid_from = effective_date,
---     valid_to = DATE '9999-12-31', is_current = TRUE.
---   - Running tier2.sql a second time MUST change nothing (still 28 versions).
+-- Initialize/refresh the as-is region on every historical version.
+UPDATE delta_dw.dim_customer AS historical
+SET current_region = current_version.region
+FROM delta_dw.dim_customer AS current_version
+WHERE current_version.customer_id = historical.customer_id
+  AND current_version.is_current
+  AND historical.current_region IS DISTINCT FROM current_version.region;
 
--- TODO (c): Refresh current_region on delta_dw.dim_customer again after the load.
+-- Stage only genuinely new tracked changes that have not already been loaded.
+CREATE TEMP TABLE tier2_pending_customers AS
+SELECT DISTINCT ON (t.customer_id, t.effective_date)
+       t.customer_id, t.customer_name, t.city, t.region, t.channel, t.effective_date
+FROM delta_raw.crm_today AS t
+JOIN delta_dw.dim_customer AS c ON c.customer_id = t.customer_id AND c.is_current
+WHERE (c.city, c.region, c.channel) IS DISTINCT FROM (t.city, t.region, t.channel)
+  AND NOT EXISTS (
+      SELECT 1 FROM delta_dw.dim_customer already
+      WHERE already.customer_id = t.customer_id AND already.valid_from = t.effective_date
+  )
+ORDER BY t.customer_id, t.effective_date;
 
--- Self-check targets (Jan 2026, Delta):
---   - dim_customer versions = 28 (unchanged on 2nd run)
---   - Net Sales by current_region (as it is TODAY) = 1,137.94
---   - Net Sales by region (as it was)              = 1,207.24
---   - Net Sales by ship_date_key                   = 1,417.50
+UPDATE delta_dw.dim_customer AS c
+SET valid_to = p.effective_date - 1,
+    is_current = FALSE
+FROM tier2_pending_customers AS p
+WHERE c.customer_id = p.customer_id
+  AND c.is_current
+  AND p.effective_date > c.valid_from;
+
+INSERT INTO delta_dw.dim_customer (
+    customer_key, customer_id, customer_name, city, region, channel,
+    valid_from, valid_to, is_current, current_region
+)
+SELECT (SELECT COALESCE(MAX(customer_key), 0) FROM delta_dw.dim_customer)
+         + ROW_NUMBER() OVER (ORDER BY p.customer_id, p.effective_date),
+       p.customer_id, p.customer_name, p.city, p.region, p.channel,
+       p.effective_date, DATE '9999-12-31', TRUE, p.region
+FROM tier2_pending_customers AS p
+WHERE NOT EXISTS (
+    SELECT 1 FROM delta_dw.dim_customer already
+    WHERE already.customer_id = p.customer_id AND already.valid_from = p.effective_date
+);
+
+DROP TABLE tier2_pending_customers;
+
+-- Refresh all historical rows after changes have been applied.
+UPDATE delta_dw.dim_customer AS historical
+SET current_region = current_version.region
+FROM delta_dw.dim_customer AS current_version
+WHERE current_version.customer_id = historical.customer_id
+  AND current_version.is_current
+  AND historical.current_region IS DISTINCT FROM current_version.region;

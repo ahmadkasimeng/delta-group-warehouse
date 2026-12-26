@@ -1,45 +1,105 @@
--- =============================================================================
--- Role 3: Core Facts, 8 Foreign Keys & kpi_slice View (Part 2 of warehouse.sql)
--- Owner : Role 3 (see RESPONSIBILITIES.md)
--- Spec  : Follow exact table/column/type names & FK list in SCHEMA_CONTRACT.md
--- Merge : Append directly after the 3 dimensions in submission/warehouse.sql
--- =============================================================================
+-- Role 3: Core facts, required foreign keys, and the January 2026 KPI slice.
+-- Run after the three dimensions in submission/warehouse.sql.
 
--- TODO 1: delta_dw.fact_sales
---   - Grain: one row per sales line (PK: (sales_order_id, line_no))
---   - Target: 1,099 rows, SUM(net_amount) = 59408.01
---   - Columns: sales_order_id, line_no, order_date_key, ship_date_key,
---              customer_key, product_key, quantity, net_amount, cost_amount,
---              unit_price (NA), discount_pct (NA)
---   - SCD Type 2 join: s.customer_id = c.customer_id
---                      AND s.order_date BETWEEN c.valid_from AND c.valid_to
---   - Foreign Keys #1-#4:
---       fk_fact_sales_order_date  -> delta_dw.dim_date(date_key)
---       fk_fact_sales_ship_date   -> delta_dw.dim_date(date_key)
---       fk_fact_sales_customer    -> delta_dw.dim_customer(customer_key)
---       fk_fact_sales_product     -> delta_dw.dim_product(product_key)
+CREATE TABLE delta_dw.fact_sales (
+    sales_order_id TEXT NOT NULL,
+    line_no INTEGER NOT NULL,
+    order_date_key INTEGER NOT NULL,
+    ship_date_key INTEGER NOT NULL,
+    customer_key INTEGER NOT NULL,
+    product_key INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    net_amount NUMERIC(10,2) NOT NULL,
+    cost_amount NUMERIC(10,2) NOT NULL,
+    unit_price NUMERIC(10,2) NOT NULL,
+    discount_pct INTEGER NOT NULL,
+    CONSTRAINT pk_fact_sales PRIMARY KEY (sales_order_id, line_no),
+    CONSTRAINT fk_fact_sales_order_date FOREIGN KEY (order_date_key) REFERENCES delta_dw.dim_date(date_key),
+    CONSTRAINT fk_fact_sales_ship_date FOREIGN KEY (ship_date_key) REFERENCES delta_dw.dim_date(date_key),
+    CONSTRAINT fk_fact_sales_customer FOREIGN KEY (customer_key) REFERENCES delta_dw.dim_customer(customer_key),
+    CONSTRAINT fk_fact_sales_product FOREIGN KEY (product_key) REFERENCES delta_dw.dim_product(product_key)
+);
 
--- TODO 2: delta_dw.fact_returns
---   - Grain: one row per returned line (PK: return_id; UNIQUE(sales_order_id, line_no))
---   - Target: 97 rows, SUM(refund_amount) = 2762.13
---   - Columns: return_id, sales_order_id, line_no, return_date_key,
---              customer_key, product_key, return_qty, refund_amount, reason
---   - customer_key & product_key come from the ORIGINAL sale in fact_sales
---   - return_date_key comes from delta_raw.returns.return_date
---   - Foreign Keys #5-#8:
---       fk_fact_returns_return_date -> delta_dw.dim_date(date_key)
---       fk_fact_returns_customer    -> delta_dw.dim_customer(customer_key)
---       fk_fact_returns_product     -> delta_dw.dim_product(product_key)
---       fk_fact_returns_sales_line  -> delta_dw.fact_sales(sales_order_id, line_no)
+INSERT INTO delta_dw.fact_sales (
+    sales_order_id, line_no, order_date_key, ship_date_key, customer_key,
+    product_key, quantity, net_amount, cost_amount, unit_price, discount_pct
+)
+SELECT s.sales_order_id, s.line_no,
+       TO_CHAR(s.order_date, 'YYYYMMDD')::INTEGER,
+       TO_CHAR(s.ship_date, 'YYYYMMDD')::INTEGER,
+       c.customer_key, p.product_key, s.quantity, s.net_amount, s.cost_amount,
+       s.unit_price, s.discount_pct
+FROM delta_raw.sales_lines AS s
+JOIN delta_dw.dim_customer AS c
+  ON c.customer_id = s.customer_id
+ AND s.order_date BETWEEN c.valid_from AND c.valid_to
+JOIN delta_dw.dim_product AS p ON p.product_code = s.product_code;
 
--- TODO 3: delta_dw.kpi_slice (view with 8 rows: kpi, value rounded to 2 decimals)
---   - Slice: January 2026 (year_month = '2026-01') & Region = 'Delta' (as it was)
---   - Exact 8 KPI names (matching submission/validation_sheet.csv):
---       1. 'Net Sales'           (target: 1207.24)
---       2. 'Orders'              (target: 13.00)
---       3. 'Average Order Value' (target: 92.86)
---       4. 'Net Sales LY'        (target: 757.29)
---       5. 'Gross Margin %'      (target: 38.34)
---       6. 'Refunds'             (target: 120.13)
---       7. 'Return Rate %'       (target: 9.95)
---       8. 'Net Sales FYTD'      (target: 5832.00 — fiscal_year = 2026 AND fiscal_month <= 4, i.e., Oct 2025 to Jan 2026)
+CREATE TABLE delta_dw.fact_returns (
+    return_id TEXT PRIMARY KEY,
+    sales_order_id TEXT NOT NULL,
+    line_no INTEGER NOT NULL,
+    return_date_key INTEGER NOT NULL,
+    customer_key INTEGER NOT NULL,
+    product_key INTEGER NOT NULL,
+    return_qty INTEGER NOT NULL,
+    refund_amount NUMERIC(10,2) NOT NULL,
+    reason TEXT NOT NULL,
+    CONSTRAINT uq_fact_returns_sales_line UNIQUE (sales_order_id, line_no),
+    CONSTRAINT fk_fact_returns_return_date FOREIGN KEY (return_date_key) REFERENCES delta_dw.dim_date(date_key),
+    CONSTRAINT fk_fact_returns_customer FOREIGN KEY (customer_key) REFERENCES delta_dw.dim_customer(customer_key),
+    CONSTRAINT fk_fact_returns_product FOREIGN KEY (product_key) REFERENCES delta_dw.dim_product(product_key),
+    CONSTRAINT fk_fact_returns_sales_line FOREIGN KEY (sales_order_id, line_no)
+        REFERENCES delta_dw.fact_sales(sales_order_id, line_no)
+);
+
+INSERT INTO delta_dw.fact_returns (
+    return_id, sales_order_id, line_no, return_date_key, customer_key,
+    product_key, return_qty, refund_amount, reason
+)
+SELECT r.return_id, r.sales_order_id, r.line_no,
+       TO_CHAR(r.return_date, 'YYYYMMDD')::INTEGER,
+       s.customer_key, s.product_key, r.return_qty, r.refund_amount, r.reason
+FROM delta_raw.returns AS r
+JOIN delta_dw.fact_sales AS s
+  ON s.sales_order_id = r.sales_order_id AND s.line_no = r.line_no;
+
+CREATE VIEW delta_dw.kpi_slice (kpi, value) AS
+WITH sales_by_order_date AS (
+    SELECT fs.sales_order_id, fs.line_no, fs.net_amount, fs.cost_amount,
+           d.full_date, d.year_month, d.fiscal_year, d.fiscal_month, c.region
+    FROM delta_dw.fact_sales fs
+    JOIN delta_dw.dim_date d ON d.date_key = fs.order_date_key
+    JOIN delta_dw.dim_customer c ON c.customer_key = fs.customer_key
+), jan_delta AS (
+    SELECT * FROM sales_by_order_date
+    WHERE year_month = '2026-01' AND region = 'Delta'
+), jan_refunds AS (
+    SELECT SUM(fr.refund_amount) AS refunds
+    FROM delta_dw.fact_returns fr
+    JOIN delta_dw.dim_date rd ON rd.date_key = fr.return_date_key
+    JOIN delta_dw.fact_sales fs
+      ON fs.sales_order_id = fr.sales_order_id AND fs.line_no = fr.line_no
+    JOIN delta_dw.dim_customer c ON c.customer_key = fs.customer_key
+    WHERE rd.year_month = '2026-01' AND c.region = 'Delta'
+), kpi_values AS (
+    SELECT 'Net Sales'::TEXT AS kpi, SUM(net_amount)::NUMERIC AS raw_value FROM jan_delta
+    UNION ALL
+    SELECT 'Orders', COUNT(DISTINCT sales_order_id)::NUMERIC FROM jan_delta
+    UNION ALL
+    SELECT 'Average Order Value', SUM(net_amount) / NULLIF(COUNT(DISTINCT sales_order_id), 0) FROM jan_delta
+    UNION ALL
+    SELECT 'Net Sales LY', SUM(net_amount)::NUMERIC FROM sales_by_order_date
+      WHERE year_month = '2025-01' AND region = 'Delta'
+    UNION ALL
+    SELECT 'Gross Margin %', (SUM(net_amount) - SUM(cost_amount)) * 100 / NULLIF(SUM(net_amount), 0) FROM jan_delta
+    UNION ALL
+    SELECT 'Refunds', refunds FROM jan_refunds
+    UNION ALL
+    SELECT 'Return Rate %', refunds * 100 / NULLIF((SELECT SUM(net_amount) FROM jan_delta), 0) FROM jan_refunds
+    UNION ALL
+    SELECT 'Net Sales FYTD', SUM(net_amount)::NUMERIC FROM sales_by_order_date
+      WHERE fiscal_year = 2026 AND fiscal_month <= 4 AND region = 'Delta'
+)
+SELECT kpi, ROUND(COALESCE(raw_value, 0)::NUMERIC, 2)::NUMERIC(12,2) AS value
+FROM kpi_values;
