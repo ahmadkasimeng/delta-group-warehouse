@@ -13,7 +13,7 @@
 ## Step 1 — Model & Both Fact Grains (`0:00 – 0:50`)
 *Show `submission/model.png` on screen.*
 
-- "Hi, this is Team **[TEAM NAME]**'s Sprint 3 project for Delta Group."
+- "Hi, this is Team **Team 4**'s Sprint 3 project for Delta Group."
 - "Here is our galaxy schema in `delta_dw`: **two fact tables**—`fact_sales` and `fact_returns`—sharing **three conformed dimensions**: `dim_date`, `dim_product`, and `dim_customer` as SCD Type 2."
 - "**Grain of `fact_sales`:** one row per sales order line (`sales_order_id`, `line_no`) — 1,099 lines across 540 orders."
 - "**Grain of `fact_returns`:** one row per returned sales line (`return_id`), with at most one return per sales line — 97 rows."
