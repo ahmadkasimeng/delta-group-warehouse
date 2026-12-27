@@ -1,6 +1,6 @@
 # Team note
 
-Team name: [INSERT TEAM NAME]
+Team name: Team 4
 
 ## Who did what
 - **Ahmed Ibrahim Kasim** — Team Lead & QA Engineer: set up the repository and frozen `SCHEMA_CONTRACT.md`, refactored `model.drawio`/`model.png` into a zero-crossing planar galaxy layout, audited and fixed SQL branches (Tier 3 `K-310` stale `current_region`, hardened `fact_orphans`/`dim_customer_problems`, `kpi_slice` cleanup), built `wip/qa/verify_all.sql`, ran full live PostgreSQL verification + CSV exports, reconciled `validation_sheet.csv`, and packaged the final submission.
@@ -8,7 +8,7 @@ Team name: [INSERT TEAM NAME]
 - **Abdullah Mahrous** — Core Facts & Tiers SQL Engineer: built `fact_sales`, `fact_returns`, all 8 foreign keys, and the 8-row `kpi_slice` view in `warehouse.sql`, plus `tier2.sql` (`current_region` + idempotent `crm_today` daily load) and `tier3.sql` (`crm_late` split, fact re-keying, and integrity views).
 - **Abanoub Emad Attia** — Power BI Developer: built `report.pbix` with all 7 star relationships, Date table on `full_date`, all 11 DAX measures in `fact_sales` (10 Core + `USERELATIONSHIP` `Net Sales by Ship Date`), the `KPI` page with exact 2-decimal cards, trend chart, slicers, Tier 2 `region` vs. `current_region` matrix, and exported `kpi_page.png`.
 - **Abdullah Ghiath Kossay Elkhateeb** — Walkthrough Reporter: *[assign/confirm]* prepared and recorded the 5-minute walkthrough covering the model, empty-DB run + `check_project()`, KPI page, validation sheet, and bug/fix story (`walkthrough.txt`).
-- **Ahmed Ibrahim Ali Osman** — Final QA & Documentation Reviewer: *[assign/confirm]* reviewed `design_note.md`, `team_note.md`, `validation_sheet.csv`, and verified the final empty-DB run and 12-file submission package against every rubric self-check.
+- **Ahmed Ibrahim Ali Osman** — Final QA & Documentation Reviewer: reviewed `design_note.md`, `team_note.md`, `validation_sheet.csv`, and verified the final empty-DB run and 12-file submission package against every rubric self-check.
 
 ## The three decisions we are proudest of
 1. **Strict SCD Type 2 noise filtering + timezone-safe `dim_date` generation:** Profiling `delta_raw.crm_log` showed 38 raw rows collapse cleanly to 26 versions of 20 customers after dropping 3 exact duplicates (`K-320` on `2025-01-01`, `K-302` on `2025-01-01` and `2025-05-10`) and 9 phone-only noise rows (leaving `phone` out of `dim_customer`). In `dim_date`, running on an `Africa/Cairo` PostgreSQL server exposed a real midnight-DST bug where `generate_series(date, date, interval '1 day')` dropped `2026-12-31` (729 rows instead of 730), which we fixed permanently using timezone-free integer addition (`DATE '2025-01-01' + generate_series(0, 729)`).
