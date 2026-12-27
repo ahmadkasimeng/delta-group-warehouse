@@ -1,14 +1,3 @@
 # Design Note (Tier 3)
 
-<!--
-Brief requirement (page 4):
-"in the validation sheet or in design_note.md explain in 3 sentences why Refunds
-is not subtracted inside Net Sales and why Customers must not count the surrogate key."
-
-Delete this comment block before final submission and keep your final answer
-to 3 clear, data-backed sentences.
--->
-
-1. **[Sentence 1 — Why Refunds is not subtracted inside Net Sales]:** 
-2. **[Sentence 2 — How keeping Refunds separate protects KPI accuracy (e.g., Return Rate % and monthly cutoffs)]:** 
-3. **[Sentence 3 — Why Customers must count `customer_id` and never `customer_key` (with the Q1 2026 fact: 20 vs 21)]:** 
+`Refunds` is not subtracted inside `Net Sales` because sales are dated by `order_date` whereas returns are dated by `return_date`, and in Delta Group's dataset 50 of 97 returns (51.5%) occur in a later calendar month than their original order. Subtracting `Refunds` inside `Net Sales` would therefore distort monthly sales totals and corrupt the denominator of `Return Rate %` (`Refunds / Net Sales`), so keeping `Refunds` as a separate measure on `fact_returns` allows management to track gross demand and return losses independently and accurately. `Customers` must count distinct `dim_customer[customer_id]` and never the surrogate `customer_key` because SCD Type 2 creates a new version key whenever a customer changes city, region, or channel—for example, `K-305` (Noha Hany) moved from `Delta` to `Upper Egypt` on `2026-02-01` and purchased under both versions during Q1 2026, which inflates a surrogate-key count to 21 instead of the true 20 unique customers.

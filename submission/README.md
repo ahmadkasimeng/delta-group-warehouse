@@ -8,17 +8,17 @@ Before zipping into **`Sprint3_Project_TeamName.zip`** and uploading on the LMS 
 - [x] `model.drawio` *(merged to `main` — verified 1-to-1 parity with `warehouse.sql`)*
 - [x] `model.png` *(merged to `main` — verified 1-to-1 parity with `warehouse.sql`)*
 - [x] `warehouse.sql` *(verified live on Postgres 19 / `Africa/Cairo`: 7/7 `check_project()` passed, 8/8 `kpi_slice` PASS, Q1 2026 20/21 PASS)*
-- [ ] `report.pbix` *(refreshed on `wip/real_csvs/` exported after `tier2.sql` and before `tier3.sql`)*
-- [ ] `kpi_page.png` *(page named `KPI`, filtered to **January 2026** and **Delta**)*
-- [ ] `validation_sheet.csv` *(all 8 KPIs filled; `difference = 0.00` or explained in 1 sentence)*
-- [ ] `walkthrough.txt` *(link or filename of ≤5-min recording following the 5 ordered steps)*
-- [ ] `team_note.md` *(team name, all 6 members' roles/work, 3 proudest decisions backed by data facts)*
-- [ ] `contribution_log.md` *(1 line per person per day for all 6 members)*
+- [ ] `report.pbix` *(visually approved — awaiting Abanoub's PR push & merge)*
+- [ ] `kpi_page.png` *(visually approved — all 8 KPIs + Tier 2 matrix/Ship Date at 2 decimals; awaiting Abanoub's PR push & merge)*
+- [x] `validation_sheet.csv` *(all 8 KPIs reconciled against live `kpi_slice` and approved `kpi_page.png` — `0.00` diff on all 8 rows!)*
+- [ ] `walkthrough.txt` *(script ready in `wip/notes/walkthrough_script.md` — record ≤5-min video and paste public link)*
+- [ ] `team_note.md` *(drafted with all 6 names & 3 data-backed decisions — insert official `Team name:` & confirm final roles)*
+- [ ] `contribution_log.md` *(updated through 2026-12-27 — replace the 2 `[UPDATE ONCE DONE]` lines after Walkthrough & Final QA finish)*
 
 ### Higher Tiers (3 files — 30% Scope)
 - [x] `tier2.sql` *(verified live on Postgres 19: 5/5 PASS on Run #1 & Run #2 — 0 rows changed on 2nd run, 28 versions)*
 - [x] `tier3.sql` *(verified live on Postgres 19: 7/7 PASS on Run #1 & Run #2 — 29 versions, 43 lines / `2,201.83`, 2 returns, `K-310` `current_region = 'Coast'`, 0 problems/orphans)*
-- [ ] `design_note.md` *(3 clean sentences; remove the HTML comment block before zipping)*
+- [x] `design_note.md` *(exact 3 data-backed sentences covering `Refunds` vs. `Net Sales` & `customer_id` vs. `customer_key`)*
 
 ## Final Sanity Checks
 - [ ] Did we **exclude** `submission/README.md`, `wip/`, `starter/`, and stub CSVs from the ZIP?
