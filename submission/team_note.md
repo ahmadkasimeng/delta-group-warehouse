@@ -1,11 +1,16 @@
 # Team note
 
-Team name:
+Team name: [INSERT TEAM NAME]
 
 ## Who did what
-(one line per person: name, role, what they built)
+- **Ahmed Ibrahim Kasim** — Team Lead & QA Engineer: set up the repository and frozen `SCHEMA_CONTRACT.md`, refactored `model.drawio`/`model.png` into a zero-crossing planar galaxy layout, audited and fixed SQL branches (Tier 3 `K-310` stale `current_region`, hardened `fact_orphans`/`dim_customer_problems`, `kpi_slice` cleanup), built `wip/qa/verify_all.sql`, ran full live PostgreSQL verification + CSV exports, reconciled `validation_sheet.csv`, and packaged the final submission.
+- **Hager Osama El-Sayed** — Data Modeler & Core Dimensions SQL Engineer: designed the galaxy schema (`dim_date` with integer `fiscal_year`/`fiscal_month`, `fact_sales` with `unit_price`/`discount_pct` marked `NA`) and built `dim_date` (catching and fixing the `Africa/Cairo` DST 729-row bug), `dim_product`, and `dim_customer` (SCD Type 2) in `warehouse.sql`.
+- **Abdullah Mahrous** — Core Facts & Tiers SQL Engineer: built `fact_sales`, `fact_returns`, all 8 foreign keys, and the 8-row `kpi_slice` view in `warehouse.sql`, plus `tier2.sql` (`current_region` + idempotent `crm_today` daily load) and `tier3.sql` (`crm_late` split, fact re-keying, and integrity views).
+- **Abanoub Emad Attia** — Power BI Developer: built `report.pbix` with all 7 star relationships, Date table on `full_date`, all 11 DAX measures in `fact_sales` (10 Core + `USERELATIONSHIP` `Net Sales by Ship Date`), the `KPI` page with exact 2-decimal cards, trend chart, slicers, Tier 2 `region` vs. `current_region` matrix, and exported `kpi_page.png`.
+- **Abdullah Ghiath Kossay Elkhateeb** — Walkthrough Reporter: *[assign/confirm]* prepared and recorded the 5-minute walkthrough covering the model, empty-DB run + `check_project()`, KPI page, validation sheet, and bug/fix story (`walkthrough.txt`).
+- **Ahmed Ibrahim Ali Osman** — Final QA & Documentation Reviewer: *[assign/confirm]* reviewed `design_note.md`, `team_note.md`, `validation_sheet.csv`, and verified the final empty-DB run and 12-file submission package against every rubric self-check.
 
 ## The three decisions we are proudest of
-1. 
-2. 
-3. 
+1. **Strict SCD Type 2 noise filtering + timezone-safe `dim_date` generation:** Profiling `delta_raw.crm_log` showed 38 raw rows collapse cleanly to 26 versions of 20 customers after dropping 3 exact duplicates (`K-320` on `2025-01-01`, `K-302` on `2025-01-01` and `2025-05-10`) and 9 phone-only noise rows (leaving `phone` out of `dim_customer`). In `dim_date`, running on an `Africa/Cairo` PostgreSQL server exposed a real midnight-DST bug where `generate_series(date, date, interval '1 day')` dropped `2026-12-31` (729 rows instead of 730), which we fixed permanently using timezone-free integer addition (`DATE '2025-01-01' + generate_series(0, 729)`).
+2. **Separate `fact_returns` dated by `return_date` with original-sale `customer_key` and SQL-only FK #8:** Because 50 of 97 returns (51.5%) occur in a later calendar month than their original order, `fact_returns` must be a standalone fact table keyed to `dim_date` via `return_date_key` while copying `customer_key` and `product_key` from `fact_sales` so regional refunds align with the original sale. Keeping composite FK #8 `(sales_order_id, line_no) → fact_sales` (`1 : 0..1` via `UNIQUE`) enforces referential integrity and makes Tier 3 re-keying deterministic in PostgreSQL, while intentionally omitting that fact-to-fact link in Power BI prevents ambiguous filter paths across `dim_date`.
+3. **End-to-end idempotent Tier 2/3 pipelines & automated QA regression checks:** Both `tier2.sql` and `tier3.sql` are safe to run repeatedly with zero changes on a second run (`28` versions in Tier 2; `29` versions in Tier 3). During QA review, our regression check caught a subtle bug where `K-310`'s late-arriving split (`43` sales lines worth `2,201.83` + `2` returns worth `16.51` moved from `Delta` to `Coast`) left `current_region = 'Delta'` stale on `K-310`'s rows; adding a post-split `current_region` refresh and hardening `fact_orphans` with `LEFT JOIN` ensured 100% integrity across every self-check (`0.00` variance between SQL and Power BI).
