@@ -23,5 +23,4 @@ desktop.ini
 *.mov
 *.webm
 
-# Personal local study notes (ignored by Git — private to Ahmed)
-my_study_notes/
+
