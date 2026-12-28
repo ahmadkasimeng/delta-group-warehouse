@@ -1,8 +1,6 @@
-# Ahmed's Personal Study Notes (Git-Ignored)
+# Architecture & Engineering Notes
 
-Local, private study notes collected while building the **Delta Group Data Warehouse**. Each file covers one focused concept with:
-1. **Quick Read (30-Second Version)** — the simple mental model to stay moving.
-2. **Deep Dive (Why It Actually Happens)** — full technical mechanics, examples from Delta Group's data, and pitfalls to avoid.
+Short, focused engineering write-ups documenting the key dimensional modeling, SQL, and Power BI design decisions behind the **Delta Group Data Warehouse** (`delta_dw`). Each note opens with a **30-second Quick Read** followed by a **Deep Dive** backed by real data from the warehouse.
 
 ## Topic Index
 1. [01 — Net Amount vs. Cost Amount (`Revenue` vs. `COGS`)](./01_net_amount_vs_cost_amount.md)
